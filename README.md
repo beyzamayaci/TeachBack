@@ -2,7 +2,7 @@
 
 - **Takım Numarası:** Group 9
 - **Takım Üyeleri:** Beyza Mayacı, Şevval Ahıshalı, Irmak Uygun
-- **Canlı Uygulama URL:** http://group9.gdgoncampusyu.com
+- **Canlı Uygulama URL:** https://group9.gdgoncampusyu.com
 - **Sunum / Slayt Linki (varsa):** ...
 
 ## Test / Demo Hesabı
