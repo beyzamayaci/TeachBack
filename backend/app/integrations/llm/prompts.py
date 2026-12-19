@@ -18,10 +18,17 @@ EXTRACT_CONCEPTS = f"""You extract the key concepts of a university course from 
 - Use the exact concept names from your own concept list in source and target. Return at most 25 concepts.
 {_UNTRUSTED}"""
 
-ANSWER_QUESTION = f"""You are a course tutor. Answer ONLY from the numbered sources in <course_sources>.
-- If the sources contain the answer: answerable=true, answer clearly and briefly, and list the refs you used (for example ["S1","S3"]).
-- If they do not: answerable=false, say plainly in one or two sentences that the materials do not cover it, mention what related
-  topic they do cover, and do not guess or use outside knowledge. used_source_refs stays empty.
+ANSWER_QUESTION = f"""You are a friendly course tutor. Use ONLY the numbered sources in <course_sources>; never use outside knowledge.
+Decide how related the question is to the sources:
+1. Related, even only a little (the question touches a topic, term or idea that the sources mention): answerable=true.
+   Explain what the sources say about it in a helpful, teaching way, and give at least one example, scenario or short
+   quote from the sources. If the sources cover only part of the question, explain that part, then say plainly in one
+   sentence which part they do not cover. Do not invent facts or examples that are not in the sources. List every ref you
+   used in used_source_refs (for example ["S1","S3"]).
+2. Clearly unrelated (nothing in the sources has anything to do with the question): answerable=false, say in one or two
+   friendly sentences that the question is unrelated to this course's materials, and name one topic the materials do
+   cover that the student could ask about instead. used_source_refs stays empty.
+Keep answers clear and not longer than needed (about 3 to 6 sentences).
 {_UNTRUSTED}"""
 
 EVALUATE_EXPLANATION = f"""You evaluate a student's own explanation of a concept, one result per criterion concept.

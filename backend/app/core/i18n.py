@@ -31,6 +31,8 @@ TR: dict[str, str] = {
     "We could not tie this finding to your own words, so we are leaving it open.": "Bu bulguyu senin kendi sözlerine bağlayamadık, bu yüzden açık bırakıyoruz.",
     "The evaluation did not return a result for this concept.": "Bu kavram için değerlendirme sonucu gelmedi.",
     # assistant
+    "This question looks unrelated to your course materials, so I can't answer it here. Try asking about a topic from your materials.":
+        "Bu soru ders materyallerinle alakasız görünüyor, o yüzden burada cevaplayamam. Materyallerindeki bir konuyu sormayı dene.",
     "This is not covered in your materials, so I won't guess. You could check other chapters or ask your instructor.":
         "Bu konu materyallerinde yer almıyor, bu yüzden tahmin yürütmeyeceğim. Diğer bölümlere bakabilir ya da hocana sorabilirsin.",
     # summary

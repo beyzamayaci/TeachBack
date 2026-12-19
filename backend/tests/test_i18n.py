@@ -40,6 +40,6 @@ def test_assistant_not_covered_text_follows_the_question_language(alex, course_w
     course, _ = course_with_concepts
     fake_llm.answer = GroundedAnswerResult(answerable=False, answer="n/a", used_source_refs=[])
     tr = alex.post(f"/api/courses/{course['id']}/assistant/ask", json={"question": "Kuantum fiziğinde dolanıklık nedir?"}).json()
-    assert tr["answerable"] is False and "materyallerinde yer almıyor" in tr["answer"]
+    assert tr["answerable"] is False and "alakasız" in tr["answer"]
     en = alex.post(f"/api/courses/{course['id']}/assistant/ask", json={"question": "Who painted the Mona Lisa?"}).json()
-    assert en["answerable"] is False and "not covered in your materials" in en["answer"]
+    assert en["answerable"] is False and "unrelated to your course materials" in en["answer"]

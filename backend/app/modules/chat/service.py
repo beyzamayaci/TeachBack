@@ -12,6 +12,10 @@ NOT_COVERED_TEXT = (
     "This is not covered in your materials, so I won't guess. "
     "You could check other chapters or ask your instructor."
 )
+UNRELATED_TEXT = (
+    "This question looks unrelated to your course materials, so I can't answer it here. "
+    "Try asking about a topic from your materials."
+)
 TOP_K = 5
 EXCERPT_CHARS = 300
 MAX_RELATED = 5
@@ -30,7 +34,7 @@ class AssistantService:
 
         if not hits:  # nothing in the materials matches: do not even ask the model
             return AskResponse(
-                answerable=False, answer=t(NOT_COVERED_TEXT, detect_lang(question, lang())), sources=[], related_concept_ids=related_ids,
+                answerable=False, answer=t(UNRELATED_TEXT, detect_lang(question, lang())), sources=[], related_concept_ids=related_ids,
                 suggested_concept_id=None,
             )
 

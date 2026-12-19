@@ -27,9 +27,26 @@ def test_question_not_in_materials_does_not_call_the_model(alex, course_with_con
     course, _ = course_with_concepts
     response = ask(alex, course["id"], "What is the capital of France?")
     body = response.json()
-    assert body["answerable"] is False and "not covered" in body["answer"].lower()
+    assert body["answerable"] is False and "unrelated" in body["answer"].lower()
     assert body["sources"] == [] and body["suggested_concept_id"] is None
     assert fake_llm.called("answer_question") == 0
+
+
+def test_partly_related_question_gets_an_explanation_from_the_material(alex, course_with_concepts, fake_llm):
+    course, _ = course_with_concepts
+    fake_llm.answer = GroundedAnswerResult(
+        answerable=True, answer="Your slides show printer and scanner processes waiting on each other.", used_source_refs=["S1"]
+    )
+    body = ask(alex, course["id"], "Is a deadlock like a traffic jam?").json()
+    assert body["answerable"] is True and body["sources"] and "printer" in body["answer"]
+    _, (_, sources) = fake_llm.calls[-1]
+    assert sources  # the model got the material to take the example from
+
+
+def test_prompt_separates_related_from_unrelated():
+    from app.integrations.llm.prompts import ANSWER_QUESTION
+
+    assert "even only a little" in ANSWER_QUESTION and "unrelated" in ANSWER_QUESTION and "example" in ANSWER_QUESTION
 
 
 def test_model_says_not_answerable(alex, course_with_concepts, fake_llm):
