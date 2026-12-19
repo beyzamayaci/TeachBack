@@ -9,7 +9,7 @@
 
 Uygulamada giriş ekranı vardır. Kayıt ol sayfasından (`/signup`) kendi hesabını oluşturabilirsiniz. İlk kayıttan sonra açılan "öğrenme geçmişi" penceresi isteğe bağlıdır ("Şimdilik atla" ile geçilebilir).
 
-- **Kullanıcı adı / E-posta:** demo@teachback.dev
+- **Kullanıcı adı / E-posta:** deniz@example.com
 - **Şifre:** Demo12345!
 
 Bu hesap demo verisiyle birlikte gelir (günlük analiz, öğrenme yolu ve topluluk sayfaları dolu görünür). Sunucuda demo verisi yoksa `docker compose exec backend python -m app.seed` komutuyla yüklenir.
