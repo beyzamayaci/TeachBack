@@ -1,5 +1,3 @@
-# GDG Agentic Hackathon – Takım README Şablonu
-
 # TeachBack
 
 - **Takım Numarası:** Group 9
