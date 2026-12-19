@@ -117,3 +117,19 @@ def test_follow_up_transfer_and_answer_calls_parse():
     assert "opposite order" in client.generate_transfer_task(criterion, "expl", SOURCES).scenario
     evaluated = client.evaluate_answer("follow_up", criterion, "q", "it can be taken away", "expl", SOURCES)
     assert evaluated.concept_result.status == "correct"
+
+
+def test_missing_key_only_fails_when_the_model_is_really_used(monkeypatch):
+    from app.core.config import get_settings
+    from app.integrations import llm
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    get_settings.cache_clear()
+    llm._build_client.cache_clear()
+    try:
+        client = llm.get_llm_client()  # building the dependency must not raise (dashboard, path and progress use it)
+        with pytest.raises(AIProviderError):
+            client.answer_question("q", SOURCES)
+    finally:
+        get_settings.cache_clear()
+        llm._build_client.cache_clear()

@@ -16,9 +16,17 @@ def _build_client() -> LLMClient:
     )
 
 
+class _LazyClient:
+    """Builds the real client on first use, so endpoints that never call the model (dashboard, path, progress)
+    keep working when the API key is missing. A missing key then fails only where the model is really needed."""
+
+    def __getattr__(self, name: str):
+        return getattr(_build_client(), name)
+
+
 def get_llm_client() -> LLMClient:
     """FastAPI dependency. Tests override it with a fake client."""
-    return _build_client()
+    return _LazyClient()  # type: ignore[return-value]
 
 
 __all__ = ["LLMClient", "ClaudeLLMClient", "get_llm_client"]

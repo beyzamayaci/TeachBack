@@ -1,15 +1,21 @@
 # TeachBack frontend
 
-Dependency-free single-page frontend. API base URL defaults to `http://localhost:8000/api` and can be overridden in the browser console with:
+React + TypeScript + Vite. Plain CSS built from the design system (paper, ink, plum, lime; Bricolage Grotesque, Plus Jakarta Sans, Instrument Serif).
 
-```js
-localStorage.setItem('teachback_api', 'https://your-api.example/api')
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173, /api is proxied to http://localhost:8000
+npm run build      # type-check + production build
 ```
 
-Run the FastAPI backend on port 8000, then serve the repository root (so the design assets are reachable):
+Start the backend first (see `backend/README.md`). To point at another backend, set `VITE_BACKEND_URL` (dev proxy) or `VITE_API_URL` (built app).
 
-```powershell
-py -m http.server 5173
-```
+## Screens
+Landing, Sign up / Log in, Home (dashboard), Courses, Course detail (materials, concepts), Assistant, TeachBack (explain, follow-up, apply), Feedback, Learning path and progress.
 
-Open `http://localhost:5173/frontend/`.
+## First sign-up popup
+After the very first sign-up, a "learning history" popup asks for university, department, year, semester and courses passed or failed. Everything is optional and it shows only once per account. The answers are stored in the browser (`localStorage`) because the backend has no table for them yet.
+
+## Not in the UI (the backend does not support it)
+XP and level, and the "inferred by AI" link badge on the concept map.
