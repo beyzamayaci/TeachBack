@@ -10,6 +10,7 @@ RUN pip install -r requirements.txt
 COPY alembic.ini docker-entrypoint.sh ./
 COPY migrations ./migrations
 COPY app ./app
+COPY seed_data ./seed_data
 
 # Run as a normal user. Uploaded files live in /app/uploads, which compose mounts as a volume.
 RUN useradd --system --create-home --uid 10001 teachback \

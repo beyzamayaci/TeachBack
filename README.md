@@ -9,8 +9,12 @@
 
 Uygulamada giriş ekranı vardır. Kayıt ol sayfasından (`/signup`) kendi hesabını oluşturabilirsiniz. İlk kayıttan sonra açılan "öğrenme geçmişi" penceresi isteğe bağlıdır ("Şimdilik atla" ile geçilebilir).
 
-- **Kullanıcı adı / E-posta:** ...
-- **Şifre:** ...
+- **Kullanıcı adı / E-posta:** demo@teachback.dev
+- **Şifre:** Demo12345!
+
+Bu hesap demo verisiyle birlikte gelir (günlük analiz, öğrenme yolu ve topluluk sayfaları dolu görünür). Sunucuda demo verisi yoksa `docker compose exec backend python -m app.seed` komutuyla yüklenir.
+
+Takımın kendi mock veri seti (5 öğrenci, 6 ders, 12 PDF; ör. deniz@example.com / Demo12345!) için: `docker compose exec backend python -m app.seed_dataset` (ya da `.env` içinde `SEED_MOCK_DATASET=1`). `ANTHROPIC_API_KEY` tanımlıysa kavramları çıkarır ve veri setindeki anlatımları TeachBack oturumu olarak gönderip yapay zekânın sonucunu `expected_status` ile karşılaştırır.
 
 ## Problem ve Çözüm
 
@@ -52,6 +56,7 @@ Agent tek bir prompt ile metin döndürmez. Her görev için ayrı, yapısı zor
    - Docker olmadan:
      - Backend: `cd backend`, `pip install -r requirements.txt`, `alembic upgrade head`, `uvicorn app.main:app --reload`
      - Frontend: `cd frontend`, `npm install`, `npm run dev` (`http://localhost:5173`)
+   - Demo verisi (isteğe bağlı): `docker compose exec backend python -m app.seed` (yeniden kurmak için `--reset` ekleyin).
    - Testler: `cd backend`, `pip install -r requirements-dev.txt`, `pytest`
 
 ## Bilinen Kısıtlar (varsa)

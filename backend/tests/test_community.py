@@ -124,3 +124,66 @@ def test_output_holds_counts_only(client, fake_llm):
 def test_community_requires_login(client):
     assert client.get("/api/community").status_code == 401
     assert client.put("/api/me/profile", json={}).status_code == 401
+
+
+# ------------------------------------------------------------------------------------ demo data
+def test_seed_creates_demo_data_that_the_app_can_show(client, engine):
+    from sqlalchemy.orm import sessionmaker
+
+    from app import seed
+
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    assert "Created 6 demo students" in seed.run_seed(client, factory)
+    assert "already exists" in seed.run_seed(client, factory)  # running twice changes nothing
+
+    login = client.post("/api/auth/login", json={"email": "demo@teachback.dev", "password": seed.PASSWORD})
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    community = client.get("/api/community", headers=headers).json()
+    assert community["status"] == "ok" and community["students"] == 6
+    hard = {t["term"] for t in community["struggling_terms"]}
+    assert {"Hold and wait", "Banker's algorithm"} <= hard and "Circular wait" not in hard
+    assert {c["name"] for c in community["common_courses"]} >= {"Data Structures", "Operating Systems"}
+
+    course = client.get("/api/courses", headers=headers).json()[0]
+    analysis = client.get(f"/api/courses/{course['id']}/analysis", headers=headers).json()
+    assert analysis["active_days"] == 5 and analysis["days"][-1]["assessments"] >= 1  # activity spread over several days
+    assert client.get("/api/dashboard", headers=headers).json()["streak_days"] == 2
+
+    with factory() as db:
+        assert seed.reset(db) == 6
+    assert client.post("/api/auth/login", json={"email": "demo@teachback.dev", "password": seed.PASSWORD}).status_code == 401
+
+
+# ------------------------------------------------------------------------------------ team mock dataset
+def test_dataset_import_uses_real_uploads_and_never_invents_results(client, fake_llm):
+    from app import seed_dataset
+
+    lines: list[str] = []
+    fake_llm.evaluation = lambda concept, criteria, explanation: EvaluationResult(
+        concept_results=[result(c.concept_id, "uncertain", None, confidence="low") for c in criteria]
+    )
+    report = seed_dataset.run_dataset(client, llm=fake_llm, say=lines.append)
+    assert report["users"] == 5 and report["courses"] == 10 and report["materials"] == 20
+    assert len(report["scenarios"]) >= 1 and all(r["expected"] for r in report["scenarios"])
+
+    login = client.post("/api/auth/login", json={"email": "deniz@example.com", "password": seed_dataset.PASSWORD})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    assert client.get("/api/me/profile", headers=headers).json()["department"] == "Computer Engineering"
+    courses = client.get("/api/courses", headers=headers).json()
+    assert {c["title"] for c in courses} == {"Operating Systems", "Human Computer Interaction", "Introduction to Statistics"}
+    materials = client.get(f"/api/courses/{courses[0]['id']}/materials", headers=headers).json()
+    assert len(materials) == 2 and all(m["has_file"] and m["char_count"] > 100 for m in materials)  # the PDFs were really parsed
+
+    again = seed_dataset.run_dataset(client, llm=fake_llm, say=lines.append)  # nothing is overwritten
+    assert again["users"] == 0 and again["skipped_users"] == 5
+
+
+def test_dataset_import_without_a_model_only_adds_users_courses_and_pdfs(client, monkeypatch):
+    from app import seed_dataset
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "anthropic_api_key", "")
+    lines: list[str] = []
+    report = seed_dataset.run_dataset(client, say=lines.append)
+    assert report["users"] == 5 and report["scenarios"] == [] and any("No ANTHROPIC_API_KEY" in l for l in lines)

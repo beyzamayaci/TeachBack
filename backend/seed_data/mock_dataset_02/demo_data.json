@@ -1,0 +1,268 @@
+{
+  "users": [
+    {
+      "name": "Deniz Arslan",
+      "email": "deniz@example.com",
+      "department": "Computer Engineering",
+      "year": 3,
+      "course_ids": [
+        "course-6",
+        "course-7",
+        "course-8"
+      ],
+      "university": "Yaşar University",
+      "semester": "Fall"
+    },
+    {
+      "name": "Mina Aydın",
+      "email": "mina@example.com",
+      "department": "Psychology",
+      "year": 2,
+      "course_ids": [
+        "course-8",
+        "course-10"
+      ],
+      "university": "Yaşar University",
+      "semester": "Fall"
+    },
+    {
+      "name": "Kerem Şahin",
+      "email": "kerem@example.com",
+      "department": "Business Administration",
+      "year": 1,
+      "course_ids": [
+        "course-8",
+        "course-9"
+      ],
+      "university": "Yaşar University",
+      "semester": "Fall"
+    },
+    {
+      "name": "Selin Koç",
+      "email": "selin@example.com",
+      "department": "Environmental Engineering",
+      "year": 2,
+      "course_ids": [
+        "course-8",
+        "course-11"
+      ],
+      "university": "Yaşar University",
+      "semester": "Fall"
+    },
+    {
+      "name": "Ece Yıldız",
+      "email": "ece@example.com",
+      "department": "Visual Communication Design",
+      "year": 1,
+      "course_ids": [
+        "course-7"
+      ],
+      "university": "Yaşar University",
+      "semester": "Fall"
+    }
+  ],
+  "courses": [
+    {
+      "id": "course-6",
+      "title": "Operating Systems",
+      "description": "Explore Processes and Threads, Synchronization and Deadlock.",
+      "materials": [
+        {
+          "title": "Processes and Threads",
+          "path": "materials/Operating_Systems/01_Processes_and_Threads.pdf"
+        },
+        {
+          "title": "Synchronization and Deadlock",
+          "path": "materials/Operating_Systems/02_Synchronization_and_Deadlock.pdf"
+        }
+      ]
+    },
+    {
+      "id": "course-7",
+      "title": "Human Computer Interaction",
+      "description": "Explore Usability and Accessibility, User Research and Prototyping.",
+      "materials": [
+        {
+          "title": "Usability and Accessibility",
+          "path": "materials/Human_Computer_Interaction/01_Usability_and_Accessibility.pdf"
+        },
+        {
+          "title": "User Research and Prototyping",
+          "path": "materials/Human_Computer_Interaction/02_User_Research_and_Prototyping.pdf"
+        }
+      ]
+    },
+    {
+      "id": "course-8",
+      "title": "Introduction to Statistics",
+      "description": "Explore Descriptive Statistics, Probability and Conditional Events.",
+      "materials": [
+        {
+          "title": "Descriptive Statistics",
+          "path": "materials/Introduction_to_Statistics/01_Descriptive_Statistics.pdf"
+        },
+        {
+          "title": "Probability and Conditional Events",
+          "path": "materials/Introduction_to_Statistics/02_Probability_and_Conditional_Events.pdf"
+        }
+      ]
+    },
+    {
+      "id": "course-9",
+      "title": "Principles of Economics",
+      "description": "Explore Supply Demand and Equilibrium, Elasticity and Opportunity Cost.",
+      "materials": [
+        {
+          "title": "Supply Demand and Equilibrium",
+          "path": "materials/Principles_of_Economics/01_Supply_Demand_and_Equilibrium.pdf"
+        },
+        {
+          "title": "Elasticity and Opportunity Cost",
+          "path": "materials/Principles_of_Economics/02_Elasticity_and_Opportunity_Cost.pdf"
+        }
+      ]
+    },
+    {
+      "id": "course-10",
+      "title": "General Psychology",
+      "description": "Explore Learning and Conditioning, Memory and Retrieval.",
+      "materials": [
+        {
+          "title": "Learning and Conditioning",
+          "path": "materials/General_Psychology/01_Learning_and_Conditioning.pdf"
+        },
+        {
+          "title": "Memory and Retrieval",
+          "path": "materials/General_Psychology/02_Memory_and_Retrieval.pdf"
+        }
+      ]
+    },
+    {
+      "id": "course-11",
+      "title": "Environmental Science",
+      "description": "Explore Ecosystems and Energy Flow, Climate and Carbon Cycle.",
+      "materials": [
+        {
+          "title": "Ecosystems and Energy Flow",
+          "path": "materials/Environmental_Science/01_Ecosystems_and_Energy_Flow.pdf"
+        },
+        {
+          "title": "Climate and Carbon Cycle",
+          "path": "materials/Environmental_Science/02_Climate_and_Carbon_Cycle.pdf"
+        }
+      ]
+    }
+  ],
+  "teachback_scenarios": [
+    {
+      "course_id": "course-6",
+      "topic": "Processes and Threads",
+      "student_explanation": "Threads in a process share memory, so race conditions are impossible on a single-core processor.",
+      "expected_status": "incorrect",
+      "target_concept": "Race condition",
+      "follow_up": "Can two threads interleave a read-modify-write operation on one CPU?",
+      "transfer_task": "Trace two increments of a shared counter.",
+      "reassessment_example": "Threads can interleave on one core; synchronization protects shared critical sections."
+    },
+    {
+      "course_id": "course-6",
+      "topic": "Deadlock",
+      "student_explanation": "Two tasks can each hold a lock the other needs.",
+      "expected_status": "not_mentioned",
+      "target_concept": "Deadlock prevention",
+      "follow_up": "How could consistent lock ordering prevent this cycle?",
+      "transfer_task": "Design two simultaneous account transfers.",
+      "reassessment_example": "All tasks acquire shared locks in the same order, preventing circular wait."
+    },
+    {
+      "course_id": "course-7",
+      "topic": "Accessibility",
+      "student_explanation": "An attractive site is accessible as long as the text colors are easy to distinguish.",
+      "expected_status": "incorrect",
+      "target_concept": "Accessibility beyond contrast",
+      "follow_up": "Can every user operate a mouse?",
+      "transfer_task": "Make a lecture file uploader accessible.",
+      "reassessment_example": "Support keyboard operation, semantic labels, screen readers, accessible feedback and contrast."
+    },
+    {
+      "course_id": "course-7",
+      "topic": "Usability Testing",
+      "student_explanation": "I put five students in front of the prototype and observed where they got stuck.",
+      "expected_status": "correct",
+      "target_concept": "Formative testing",
+      "follow_up": "What would you do after observing a repeated problem?",
+      "transfer_task": "Plan a test of registration.",
+      "reassessment_example": "Observe realistic tasks, revise the design, and retest; do not claim population-wide rates."
+    },
+    {
+      "course_id": "course-8",
+      "topic": "Median",
+      "student_explanation": "The median is the middle sorted observation, and it is less sensitive to outliers than the mean.",
+      "expected_status": "correct",
+      "target_concept": "Robustness to outliers",
+      "follow_up": "What happens if the largest value changes dramatically?",
+      "transfer_task": "Compare mean and median for 2, 3, 3, 4, 18.",
+      "reassessment_example": "Increasing the largest value changes the mean but leaves the median 3."
+    },
+    {
+      "course_id": "course-8",
+      "topic": "Conditional Probability",
+      "student_explanation": "The probability of statistics given programming is always the same as programming given statistics.",
+      "expected_status": "incorrect",
+      "target_concept": "Direction of conditioning",
+      "follow_up": "What are the denominators in the two conditional probabilities?",
+      "transfer_task": "Use 5 overlapping students out of 12 programming and 8 statistics students.",
+      "reassessment_example": "The conditional probabilities are 5/12 and 5/8; they are not equal."
+    },
+    {
+      "course_id": "course-9",
+      "topic": "Demand",
+      "student_explanation": "Higher prices usually reduce quantity demanded, but I think that shifts the demand curve to the left.",
+      "expected_status": "partially_correct",
+      "target_concept": "Movement versus shift",
+      "follow_up": "What if income changes instead of price?",
+      "transfer_task": "Analyze a change in coffee prices versus preferences.",
+      "reassessment_example": "The good’s own price changes quantity demanded along the existing curve; preferences may shift demand."
+    },
+    {
+      "course_id": "course-10",
+      "topic": "Negative Reinforcement",
+      "student_explanation": "Negative reinforcement is when a bad consequence makes somebody stop a behavior.",
+      "expected_status": "incorrect",
+      "target_concept": "Reinforcement versus punishment",
+      "follow_up": "Does reinforcement increase or decrease behavior?",
+      "transfer_task": "Explain a seat belt warning that stops when buckled.",
+      "reassessment_example": "Negative reinforcement increases behavior when an aversive stimulus is removed."
+    },
+    {
+      "course_id": "course-10",
+      "topic": "Retrieval Practice",
+      "student_explanation": "It is like studying something repeatedly.",
+      "expected_status": "uncertain",
+      "target_concept": "Active retrieval",
+      "follow_up": "Must the notes be open or closed?",
+      "transfer_task": "Explain how to study a concept using a self-test.",
+      "reassessment_example": "Recall without notes, check accuracy and repeat across spaced sessions."
+    },
+    {
+      "course_id": "course-11",
+      "topic": "Climate and Weather",
+      "student_explanation": "Yesterday was cold, so long-term warming must be false.",
+      "expected_status": "incorrect",
+      "target_concept": "Climate versus weather",
+      "follow_up": "How does one day differ from a multi-decade trend?",
+      "transfer_task": "Compare one cold day with decades of temperature measurements.",
+      "reassessment_example": "Weather varies day to day; climate describes longer-term statistical patterns."
+    },
+    {
+      "course_id": "course-11",
+      "topic": "Ecosystems",
+      "student_explanation": "Energy moves from producers to consumers and some dissipates as heat. Nutrients can cycle.",
+      "expected_status": "correct",
+      "target_concept": "Energy flow versus nutrient cycling",
+      "follow_up": "How do decomposers contribute?",
+      "transfer_task": "Describe a grassland food web.",
+      "reassessment_example": "Decomposers release nutrients into the environment; energy dissipates as heat."
+    }
+  ]
+}

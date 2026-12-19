@@ -34,6 +34,8 @@ services:
       CORS_ORIGINS: http://localhost:${WEB_PORT:-8080}
       COMMUNITY_MIN_STUDENTS: ${COMMUNITY_MIN_STUDENTS:-3}
       UPLOAD_DIR: /app/uploads
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-0}
+      SEED_MOCK_DATASET: ${SEED_MOCK_DATASET:-0}
     volumes:
       - uploads:/app/uploads
     ports:
