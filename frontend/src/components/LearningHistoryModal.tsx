@@ -4,7 +4,7 @@ import { PlusIcon } from "./Icons";
 
 export interface PastCourse { name: string; result: "passed" | "failed" }
 export interface LearningProfile {
-  university: string; department: string; year: string; semester: string; pastCourses: PastCourse[];
+  university: string; department: string; year: string; semester: string; pastCourses: PastCourse[]; share: boolean;
 }
 export const profileKey = (userId: number) => `tb_profile_${userId}`;
 export const loadProfile = (userId: number): LearningProfile | null => {
@@ -24,6 +24,7 @@ export default function LearningHistoryModal({ onSave, onSkip }: Props) {
   const [year, setYear] = useState("");
   const [semester, setSemester] = useState("");
   const [pastCourses, setPastCourses] = useState<PastCourse[]>([]);
+  const [share, setShare] = useState(true);
   const [name, setName] = useState("");
   const [result, setResult] = useState<PastCourse["result"]>("passed");
   const first = useRef<HTMLInputElement>(null);
@@ -45,7 +46,7 @@ export default function LearningHistoryModal({ onSave, onSkip }: Props) {
     const pending = name.trim();
     const all = pending && !pastCourses.some((c) => c.name.toLowerCase() === pending.toLowerCase())
       ? [...pastCourses, { name: pending, result }] : pastCourses;
-    onSave({ university: university.trim(), department: department.trim(), year, semester, pastCourses: all });
+    onSave({ university: university.trim(), department: department.trim(), year, semester, pastCourses: all, share });
   };
   // Enter must not submit the form. In the course field it adds the course instead.
   const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
@@ -106,8 +107,14 @@ export default function LearningHistoryModal({ onSave, onSkip }: Props) {
               ))}
             </div>
           )}
-          <span className="hint">{t("Only used to personalise your starting path.")}</span>
+          <span className="hint">{t("Used to personalise your starting path.")}</span>
         </div>
+
+        <label className="row" style={{ gap: 10, alignItems: "flex-start", flexWrap: "nowrap", cursor: "pointer" }}>
+          <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} style={{ width: 20, height: 20, marginTop: 3, accentColor: "var(--violet)" }} />
+          <span className="body-sm"><b>{t("Share anonymously with my school")}</b><br />
+            <span className="muted">{t("Students from your university and department see which terms are hard for most of them. Only counts are shared, never names or what you wrote. You can turn this off any time.")}</span></span>
+        </label>
 
         <div className="row between">
           <button type="button" className="link-btn" onClick={onSkip}>{t("Skip for now")}</button>

@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     upload_dir: str = "uploads"
     max_upload_mb: int = 50
 
+    community_min_students: int = 3  # smallest group, term or course the community view will ever show
+
     extraction_window_chars: int = 6000
     extraction_max_windows: int = 20
 

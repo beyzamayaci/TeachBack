@@ -169,7 +169,7 @@ def test_missing_and_unknown_results_from_the_model(alex, started, fake_llm):
 
 def test_explanation_rules(alex, maria, started):
     course, ids, session = started
-    assert explain(alex, session["id"], "too short").status_code == 422
+    assert explain(alex, session["id"], "").status_code == 422  # empty is rejected, short is fine
     assert explain(maria, session["id"]).status_code == 404  # someone else's session
     assert explain(alex, session["id"]).status_code == 200
     assert explain(alex, session["id"]).status_code == 409  # one explanation per session

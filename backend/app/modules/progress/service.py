@@ -1,18 +1,28 @@
 """Progress over time. Only results about the SAME concept are compared, and only across different sessions."""
+from datetime import timedelta
+
 from app.core.exceptions import NotFoundError
+from app.core.time import utcnow
 from app.modules.auth.model import User
 from app.modules.course.model import Course
 from app.modules.knowledge_graph.repository import ConceptRepository
 from app.modules.progress.schema import (
+    AnalysisOut,
     AssessmentOut,
     ComparisonOut,
     ConceptHistoryOut,
     ConceptRef,
+    DayStats,
     ProgressOut,
+    TermState,
 )
 from app.modules.student_knowledge.service import StudentKnowledgeService
 from app.modules.teachback.evaluation import Assessment
 from app.modules.teachback.service import TeachbackService
+
+
+ANALYSIS_DAYS = 14
+STATE_BY_STATUS = {"correct": "learned", "partially_correct": "learning", "incorrect": "not_learned", "uncertain": "not_sure"}
 
 
 class ProgressService:
@@ -55,6 +65,43 @@ class ProgressService:
             status_counts=self.knowledge.status_counts(user.id, course.id, list(concepts)),
             comparisons=sorted(comparisons, key=lambda c: c.concept_id),
             not_enough_evidence=sorted(single, key=lambda c: c.concept_id),
+        )
+
+    def get_analysis(self, course: Course, user: User) -> AnalysisOut:
+        """Day-by-day activity and the latest known state of every term. Evidence only: no result means "not checked"."""
+        concepts = {c.id: c for c in self.concepts.list_by_course(course.id)}
+        assessments = [a for a in self.teachback.assessments(user.id, course.id) if a.concept_id in concepts]
+        today = utcnow().date()
+        window = [today - timedelta(days=offset) for offset in range(ANALYSIS_DAYS - 1, -1, -1)]
+        days: list[DayStats] = []
+        for day in window:
+            # a concept counts once per day, with its last result of that day
+            last_of_day = {a.concept_id: a for a in assessments if a.assessed_at.date() == day}
+            days.append(
+                DayStats(
+                    date=day.isoformat(),
+                    assessments=sum(1 for a in assessments if a.assessed_at.date() == day),
+                    concepts=len(last_of_day),
+                    learned=sum(1 for a in last_of_day.values() if a.status == "correct"),
+                )
+            )
+        latest: dict[int, Assessment] = {}
+        for a in sorted(assessments, key=lambda a: (a.assessed_at, a.session_id)):
+            latest[a.concept_id] = a
+        terms = [
+            TermState(
+                concept_id=c.id,
+                name=c.name,
+                state=STATE_BY_STATUS.get(latest[c.id].status, "not_sure") if c.id in latest else "not_checked",
+                last_assessed_at=latest[c.id].assessed_at if c.id in latest else None,
+            )
+            for c in concepts.values()
+        ]
+        return AnalysisOut(
+            days=days,
+            terms=terms,
+            active_days=sum(1 for d in days if d.assessments),
+            total_assessments=len(assessments),
         )
 
     def get_history(self, course: Course, user: User, concept_id: int) -> ConceptHistoryOut:

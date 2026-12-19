@@ -9,6 +9,7 @@ import Assistant from "./pages/Assistant";
 import TeachbackHome from "./pages/TeachbackHome";
 import Session from "./pages/Session";
 import Feedback from "./pages/Feedback";
+import Community from "./pages/Community";
 import Path from "./pages/Path";
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/teachback/:id" element={<Session />} />
         <Route path="/teachback/:id/feedback" element={<Feedback />} />
         <Route path="/path" element={<Path />} />
+        <Route path="/community" element={<Community />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

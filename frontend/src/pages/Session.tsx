@@ -22,7 +22,6 @@ function Stepper({ current }: { current: number }) {
   );
 }
 
-const words = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
 /** Latest result per concept from the evaluation messages (later messages win, but not_mentioned never overrides). */
 function latestResults(detail: SessionDetail): ConceptResult[] {
@@ -84,12 +83,10 @@ export default function Session() {
             <label className="label" htmlFor="expl">{t("Your explanation")}</label>
             <textarea id="expl" className="input" style={{ minHeight: 260 }} value={text} onChange={(e) => setText(e.target.value)} disabled={!!busy}
               placeholder={t("A deadlock happens when two processes each hold a resource and wait for the other one to release theirs…")} />
-            <div className="row between">
-              <span className="caption">{t("{n} words", { n: words(text) })}</span>
-              <button className="btn primary" disabled={!!busy || text.trim().length < 20}
+            <div className="row" style={{ justifyContent: "flex-end" }}>
+              <button className="btn primary" disabled={!!busy || !text.trim()}
                 onClick={() => run(t("Analysing your explanation…"), () => api.explain(id, text.trim()))}>{t("Check my explanation")}</button>
             </div>
-            {text.trim().length > 0 && text.trim().length < 20 && <p className="caption">{t("Write a little more, at least a sentence.")}</p>}
             {busy && <Spinner label={busy} />}
           </div>
           <aside className="card stack">

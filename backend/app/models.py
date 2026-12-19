@@ -5,3 +5,4 @@ from app.modules.knowledge_graph.model import Concept, ConceptEdge  # noqa: F401
 from app.modules.material.model import Material  # noqa: F401
 from app.modules.student_knowledge.model import StudentConceptState  # noqa: F401
 from app.modules.teachback.model import SessionMessage, TeachbackSession  # noqa: F401
+from app.modules.community.model import UserProfile  # noqa: F401

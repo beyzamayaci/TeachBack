@@ -24,7 +24,14 @@ export default function Layout() {
   if (!user) return <Navigate to="/login" replace />;
 
   const finish = (profile: LearningProfile | null) => {
-    if (profile) localStorage.setItem(profileKey(user.id), JSON.stringify(profile));
+    if (profile) {
+      localStorage.setItem(profileKey(user.id), JSON.stringify(profile));
+      // the profile also goes to the server, so same-school students can be grouped; a failure here never blocks the student
+      api.saveProfile({
+        university: profile.university, department: profile.department, year: profile.year, semester: profile.semester,
+        past_courses: profile.pastCourses, share_with_community: profile.share,
+      }).catch(() => {});
+    }
     localStorage.setItem(onboardingKey(user.id), "done");
     setShowHistory(false);
   };
@@ -34,6 +41,7 @@ export default function Layout() {
     { to: "/assistant", label: t("Assistant") },
     { to: "/teachback", label: "TeachBack" },
     { to: "/path", label: t("Learning path") },
+    { to: "/community", label: t("Community") },
   ];
 
   return (

@@ -4,12 +4,13 @@ import { errText } from "../hooks";
 import { useAuth } from "../auth/AuthContext";
 import { LangSwitch, useT } from "../i18n";
 import { LogoMark } from "../components/Icons";
+import { StandingRobot } from "../components/Robot";
 
 function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   const t = useT();
   return (
     <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 0, minHeight: "100vh" }}>
-      <aside className="on-plum stack" style={{ background: "var(--plum)", color: "#fff", padding: "40px 56px", justifyContent: "space-between", gap: 40 }}>
+      <aside className="on-plum stack" style={{ background: "var(--plum)", color: "#fff", padding: "40px 56px", justifyContent: "space-between", gap: 40, position: "relative", overflow: "hidden" }}>
         <Link to="/" className="brand" style={{ color: "#fff" }}><LogoMark />TeachBack</Link>
         <div className="stack" style={{ gap: 24 }}>
           <h1 className="display-lg" style={{ fontSize: 48, lineHeight: "52px" }}>{t("Explain it in your own words.")} <span className="accent">{t("See what you really know.")}</span></h1>
@@ -20,7 +21,8 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
             ))}
           </ol>
         </div>
-        <p className="caption" style={{ color: "var(--plum-text)" }}>{t("Your explanations stay private to your account.")}</p>
+        <p className="caption" style={{ color: "var(--plum-text)", maxWidth: "55%" }}>{t("Your explanations stay private to your account.")}</p>
+        <div className="auth-robot" aria-hidden="true"><StandingRobot width={190} /></div>
       </aside>
       <section style={{ padding: "64px 56px", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
         <div style={{ position: "absolute", top: 20, right: 24 }}><LangSwitch /></div>

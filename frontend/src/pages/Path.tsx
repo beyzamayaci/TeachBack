@@ -5,6 +5,7 @@ import type { AssessmentStatus, PathItem } from "../api/types";
 import { errText, useLoad } from "../hooks";
 import { getLang, useT } from "../i18n";
 import { PATH_LABEL, Spinner, StatusChip } from "../components/Status";
+import Analysis from "../components/Analysis";
 
 const ACTION: Record<string, string> = { teachback: "Start", review: "Review", follow_up: "Answer", re_check: "Re-check" };
 const toStatus = (s: string): AssessmentStatus => (["correct", "partially_correct", "incorrect", "uncertain", "not_mentioned"].includes(s) ? (s as AssessmentStatus) : "uncertain");
@@ -16,6 +17,7 @@ export default function Path() {
   const [picked, setPicked] = useState<number | null>(null);
   const id = picked ?? courses.data?.[0]?.id ?? null;
   const path = useLoad(() => (id ? api.path(id) : Promise.resolve([] as PathItem[])), [id]);
+  const analysis = useLoad(() => (id ? api.analysis(id) : Promise.resolve(null)), [id]);
   const progress = useLoad(() => (id ? api.progress(id) : Promise.resolve(null)), [id]);
   const week = useLoad(() => api.dashboard(), []);
   const [err, setErr] = useState<string | null>(null);
@@ -58,6 +60,8 @@ export default function Path() {
           </div>
         ))}
       </section>
+
+      {analysis.data && <Analysis data={analysis.data} />}
 
       <section className="stack">
         <h2 className="h2">{t("Progress")} <span className="accent">{t("over time")}</span></h2>

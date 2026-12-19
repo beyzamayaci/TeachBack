@@ -12,6 +12,7 @@ from app.modules.knowledge_graph.router import router as knowledge_graph_router
 from app.modules.learning_path.router import router as learning_path_router
 from app.modules.material.router import router as material_router
 from app.modules.progress.router import router as progress_router
+from app.modules.community.router import router as community_router
 from app.modules.teachback.router import router as teachback_router
 
 
@@ -42,6 +43,7 @@ def create_app() -> FastAPI:
         dashboard_router,
         learning_path_router,
         progress_router,
+        community_router,
     ):
         app.include_router(router)
 

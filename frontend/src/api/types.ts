@@ -67,3 +67,21 @@ export interface Comparison {
   concept_id: number; name: string; first_status: string; latest_status: string; first_assessed_at: string; latest_assessed_at: string;
 }
 export interface Progress { status_counts: StatusCounts; comparisons: Comparison[]; not_enough_evidence: { concept_id: number; name: string }[] }
+
+export type TermStateName = "learned" | "learning" | "not_learned" | "not_sure" | "not_checked";
+export interface Analysis {
+  days: { date: string; assessments: number; concepts: number; learned: number }[];
+  terms: { concept_id: number; name: string; state: TermStateName; last_assessed_at: string | null }[];
+  active_days: number; total_assessments: number;
+}
+
+export interface ProfileData {
+  university: string; department: string; year: string; semester: string;
+  past_courses: { name: string; result: "passed" | "failed" }[]; share_with_community: boolean;
+}
+export interface Community {
+  status: "no_profile" | "not_sharing" | "too_few" | "ok";
+  university: string; department: string; min_students: number; students: number | null;
+  struggling_terms: { term: string; course: string; students_assessed: number; struggling: number; not_learned: number; struggling_pct: number; your_state: string | null }[];
+  common_courses: { name: string; students: number; examples: { term: string; struggling_pct: number | null }[]; you_have_it: boolean }[];
+}

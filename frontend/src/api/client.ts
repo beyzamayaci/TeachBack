@@ -45,12 +45,17 @@ async function request<R>(method: string, path: string, body?: unknown, isForm =
 }
 
 const get = <R,>(p: string) => request<R>("GET", p);
+const put = <R,>(p: string, b?: unknown) => request<R>("PUT", p, b ?? {});
 const post = <R,>(p: string, b?: unknown) => request<R>("POST", p, b ?? {});
 
 export const api = {
   register: (b: { full_name: string; email: string; password: string }) => post<T.TokenResponse>("/auth/register", b),
   login: (b: { email: string; password: string }) => post<T.TokenResponse>("/auth/login", b),
   me: () => get<T.User>("/auth/me"),
+
+  profile: () => get<T.ProfileData>("/me/profile"),
+  saveProfile: (b: T.ProfileData) => put<T.ProfileData>("/me/profile", b),
+  community: () => get<T.Community>("/community"),
 
   dashboard: () => get<T.Dashboard>("/dashboard"),
 
@@ -82,4 +87,5 @@ export const api = {
 
   path: (id: number) => get<T.PathItem[]>(`/courses/${id}/learning-path`),
   progress: (id: number) => get<T.Progress>(`/courses/${id}/progress`),
+  analysis: (id: number) => get<T.Analysis>(`/courses/${id}/analysis`),
 };
