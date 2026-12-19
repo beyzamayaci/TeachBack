@@ -7,41 +7,57 @@
 
 ## Test / Demo Hesabı
 
-Uygulamada giriş ekranı yoksa "Giriş gerekmiyor" yazın. Varsa jüri için hazır test hesabı verin:
+Uygulamada giriş ekranı vardır. Kayıt ol sayfasından (`/signup`) kendi hesabını oluşturabilirsiniz. İlk kayıttan sonra açılan "öğrenme geçmişi" penceresi isteğe bağlıdır ("Şimdilik atla" ile geçilebilir).
 
 - **Kullanıcı adı / E-posta:** ...
 - **Şifre:** ...
 
 ## Problem ve Çözüm
 
-Eğitim alanında çözdüğünüz problemi ve ürünün kullanıcıya sağladığı çıktıyı 2-3 cümleyle açıklayın.
+Öğrenciler bir konuyu "anladıklarını" sanır, ama kendi cümleleriyle anlatmaya çalışınca nelerin eksik ya da karışık olduğunu fark eder. TeachBack, öğrencinin yüklediği ders materyallerini okur, öğrenciden bir kavramı kendi sözleriyle anlatmasını ister ve anlatımı materyallere göre değerlendirir. Çıktı olarak öğrencinin kendi cümlelerinden alıntılarla desteklenmiş bir geri bildirim (doğru, kısmen doğru, yanlış, emin olunamayan), sıradaki adımları gösteren bir öğrenme yolu, günlük analiz ve aynı okuldaki öğrencilerin zorlandığı terimleri gösteren topluluk görünümü sunar. Bahsedilmeyen bir kavram "yanlış" sayılmaz, "henüz kontrol edilmedi" olarak kalır.
 
 ## Agentic Mimari
 
-Agent'ın yalnızca tek bir prompt ile metin döndürmediğini; hangi adımları, araçları (tool-calling), belleği/RAG yapısını veya karar mekanizmasını çalıştırdığını kısaca yazın.
+Agent tek bir prompt ile metin döndürmez. Her görev için ayrı, yapısı zorlanmış (forced tool use) bir model çağrısı yapılır; sonuçlar sunucu kurallarıyla doğrulanır ve ancak ondan sonra kullanıcıya gösterilir.
 
-- **Kullanılan LLM Sağlayıcı / Model:** ...
-- **Agent Araçları (Tools):** ...
+- **Kullanılan LLM Sağlayıcı / Model:** Anthropic Claude, `claude-haiku-5-5` (bir adaptör arkasında; model `LLM_MODEL` ile değiştirilir).
+- **Agent Araçları (Tools):**
+  - `extract_concepts`: Yüklenen materyalden kavramları ve aralarındaki ilişkileri (ön koşul, parçası, karıştırılan vb.) çıkarır.
+  - `answer_question`: Ders asistanı. Önce BM25 ile materyalde arama yapılır (RAG), model yalnızca bulunan kaynaklardan cevap verir ve kullandığı kaynakları belirtir.
+  - `evaluate_explanation`: Öğrencinin anlatımını her kriter kavramı için ayrı değerlendirir.
+  - `generate_follow_up` / `evaluate_answer`: Belirsiz kalan bir kavram için tek bir takip sorusu üretir ve cevabı değerlendirir.
+  - `generate_transfer_task`: Kavramı yeni bir senaryoda uygulatan kısa bir görev yazar.
+  - Model dışı karar mekanizmaları: öğrenme yolu sıralaması (ön koşullar ve kanıtlara göre kural tabanlı), ilerleme karşılaştırması ve topluluk toplulaştırması.
 - **Çok Adımlı Akış:**
-  1. Kullanıcı isteği alınır -> ...
-  2. Agent ilgili aracı / veriyi çağırır -> ...
-  3. Sonuç doğrulanır ve kullanıcıya sunulur.
+  1. Öğrenci bir kavramı kendi sözleriyle anlatır -> ilgili kaynak parçaları aranır ve model, kavramın kriterlerine göre anlatımı değerlendirir.
+  2. Sunucu her bulguyu doğrular: öğrenciden alıntı yoksa ya da alıntı öğrencinin metninde geçmiyorsa bulgu "emin değiliz"e indirilir; bahsedilmeyen kavram yanlış sayılmaz.
+  3. Belirsiz bir bulgu varsa agent tek bir takip sorusu sorar ve cevabı değerlendirir.
+  4. Agent yeni bir senaryo (transfer görevi) üretir ve cevabı değerlendirir.
+  5. Sonuç doğrulanır; geri bildirim, "sıradaki hamleler" ve öğrenme yolu güncellenir, kullanıcıya sunulur.
+- **Dil:** Model, öğrencinin yazdığı dilde (Türkçe ya da İngilizce) cevap verir. Arayüz TR/EN geçişini destekler.
 
 ## Teknoloji Yığını ve Sunucu Yayını
 
-- **Frontend:** ...
-- **Backend:** ...
-- **Veritabanı:** ...
-- **Deploy Yöntemi:** (Örn. PM2 / systemd / Docker Compose + Nginx)
-- **Kullanılan Hazır Template / Starter / MCP (varsa):** ...
+- **Frontend:** React 18 + TypeScript + Vite, react-router, kendi CSS tasarım sistemi.
+- **Backend:** Python, FastAPI, SQLAlchemy, Alembic (router -> service -> repository katmanları), Anthropic SDK.
+- **Veritabanı:** MySQL 8 (testlerde SQLite).
+- **Deploy Yöntemi:** Docker Compose (MySQL + backend + Nginx ile sunulan frontend). Nginx, `/api` isteklerini backend'e yönlendirir.
+- **Kullanılan Hazır Template / Starter / MCP (varsa):** Hazır template kullanılmadı.
 
 ## Kurulum ve Çalıştırma (Lokal)
 
-1. `.env.example` dosyasını `.env` olarak kopyalayıp gerekli anahtarları girin.
+1. `.env.example` dosyasını `.env` olarak kopyalayıp gerekli anahtarları girin (`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD` yalnızca harf ve rakam, `JWT_SECRET`, `ANTHROPIC_API_KEY`).
 2. Bağımlılıkları yükleyin ve uygulamayı başlatın:
-   - `...`
+   - Docker ile (önerilen): `docker compose up --build` komutundan sonra uygulama `http://localhost:8080`, API dokümanı `http://localhost:8000/docs` adresinde açılır. Veritabanı tabloları otomatik oluşturulur.
+   - Docker olmadan:
+     - Backend: `cd backend`, `pip install -r requirements.txt`, `alembic upgrade head`, `uvicorn app.main:app --reload`
+     - Frontend: `cd frontend`, `npm install`, `npm run dev` (`http://localhost:5173`)
+   - Testler: `cd backend`, `pip install -r requirements-dev.txt`, `pytest`
 
 ## Bilinen Kısıtlar (varsa)
 
-Ön incelemede bilinmesi gereken küçük eksikler veya yalnızca belirli bir test senaryosuyla çalışan kısımlar varsa kısaca belirtin.
-```
+- Materyaller PDF (metin tabanlı), PPTX, TXT ve MD olabilir. Taranmış (görsel) PDF'ler desteklenmez, çünkü OCR yoktur.
+- Ders asistanında arama anahtar kelime tabanlıdır (BM25), anlam tabanlı değildir. Materyalde hiçbir kelimesi geçmeyen bir soru "alakasız" diye cevaplanır.
+- Topluluk görünümü, aynı üniversite ve bölümden en az 3 öğrenci paylaşım yapınca görünür; daha azında hiçbir şey gösterilmez. Sadece sayılar paylaşılır, isim ya da öğrencinin yazdığı metin paylaşılmaz.
+- Günlük analiz grafiği günleri UTC'ye göre ayırır; Türkiye saatiyle gece 00:00-03:00 arası çalışma bir önceki güne yazılabilir.
+- Modelin dil davranışı (Türkçe soruya Türkçe cevap) prompt ile sağlanır; gerçek modelle her durumda garanti edilmez.
