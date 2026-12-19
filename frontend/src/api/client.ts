@@ -1,3 +1,4 @@
+import { getLang } from "../i18n";
 import type * as T from "./types";
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
@@ -20,7 +21,7 @@ let onUnauthorized: () => void = () => {};
 export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn; };
 
 async function request<R>(method: string, path: string, body?: unknown, isForm = false): Promise<R> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { "Accept-Language": getLang() };
   const token = tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";

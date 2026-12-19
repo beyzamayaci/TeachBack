@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
+from app.core.i18n import set_lang
 from app.core.exceptions import register_exception_handlers
 from app.modules.auth.router import router as auth_router
 from app.modules.chat.router import router as chat_router
@@ -17,6 +18,11 @@ from app.modules.teachback.router import router as teachback_router
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="TeachBack API", version="0.1.0")
+    @app.middleware("http")
+    async def language_middleware(request, call_next):
+        set_lang(request.headers.get("accept-language"))
+        return await call_next(request)
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

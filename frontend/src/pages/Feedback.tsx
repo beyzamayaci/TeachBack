@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import type { ConceptResult } from "../api/types";
 import { errText, useLoad } from "../hooks";
 import ConceptResultCard from "../components/ConceptResultCard";
+import { useT } from "../i18n";
 import { ASSESSMENT, Spinner } from "../components/Status";
 import { useState } from "react";
 
@@ -26,6 +27,7 @@ function Annotated({ text, results }: { text: string; results: ConceptResult[] }
 }
 
 export default function Feedback() {
+  const t = useT();
   const id = Number(useParams().id);
   const navigate = useNavigate();
   const { data, error, loading } = useLoad(async () => {
@@ -34,7 +36,7 @@ export default function Feedback() {
   const [err, setErr] = useState<string | null>(null);
 
   const all = useMemo(() => (data ? [...data.confirmed, ...data.not_confirmed] : []), [data]);
-  if (loading) return <Spinner label="Loading your feedback…" />;
+  if (loading) return <Spinner label={t("Loading your feedback…")} />;
   if (error || !data) return <div className="error-box">{error}</div>;
 
   const markerOf = (r: ConceptResult) => {
@@ -55,12 +57,12 @@ export default function Feedback() {
       <div className="row between" style={{ alignItems: "flex-start" }}>
         <div className="stack" style={{ gap: 8 }}>
           <span className="chip yellow" style={{ alignSelf: "flex-start" }}>{data.concept_name}</span>
-          <h1 className="h1">Here's what we found</h1>
+          <h1 className="h1">{t("Here's what we found")}</h1>
           <p className="body-lg muted">{data.summary_feedback}</p>
         </div>
         {data.overall_score !== null && (
           <div className="card sm" style={{ background: "var(--yellow)", textAlign: "center" }}>
-            <p className="stat">{Math.round(data.overall_score)}%</p><p className="caption" style={{ color: "var(--ink)" }}>of what you wrote, confirmed</p>
+            <p className="stat">{Math.round(data.overall_score)}%</p><p className="caption" style={{ color: "var(--ink)" }}>{t("of what you wrote, confirmed")}</p>
           </div>
         )}
       </div>
@@ -69,31 +71,31 @@ export default function Feedback() {
       <div className="grid cols-2-1">
         <div className="stack-lg" style={{ gap: 32 }}>
           <section className="stack">
-            <h2 className="h3">Confirmed</h2><p className="caption">Backed by what you wrote.</p>
-            {data.confirmed.length === 0 && <div className="card dashed"><p className="body-sm">Nothing confirmed yet.</p></div>}
+            <h2 className="h3">{t("Confirmed")}</h2><p className="caption">{t("Backed by what you wrote.")}</p>
+            {data.confirmed.length === 0 && <div className="card dashed"><p className="body-sm">{t("Nothing confirmed yet.")}</p></div>}
             {data.confirmed.map((r) => <ConceptResultCard key={r.concept_id} result={r} marker={markerOf(r)} />)}
           </section>
           <section className="stack">
-            <h2 className="h3">Not confirmed yet</h2><p className="caption">These are open questions, not wrong answers.</p>
-            {data.not_confirmed.length === 0 && <div className="card dashed"><p className="body-sm">Everything was covered.</p></div>}
+            <h2 className="h3">{t("Not confirmed yet")}</h2><p className="caption">{t("These are open questions, not wrong answers.")}</p>
+            {data.not_confirmed.length === 0 && <div className="card dashed"><p className="body-sm">{t("Everything was covered.")}</p></div>}
             {data.not_confirmed.map((r) => <ConceptResultCard key={r.concept_id} result={r} marker={markerOf(r)} />)}
           </section>
         </div>
         <aside className="stack" style={{ position: "sticky", top: 88 }}>
           <div className="card stack">
-            <h3 className="h3">What you wrote</h3>
+            <h3 className="h3">{t("What you wrote")}</h3>
             <Annotated text={data.original_explanation} results={all} />
-            <p className="caption">Your original words, unchanged. Numbers match the cards.</p>
+            <p className="caption">{t("Your original words, unchanged. Numbers match the cards.")}</p>
           </div>
           <div className="plum on-plum stack" style={{ padding: 24, gap: 12, borderRadius: 20 }}>
-            <h3 className="h3">Your next {data.next_moves.length} moves</h3>
+            <h3 className="h3">{t("Your next {n} moves", { n: data.next_moves.length })}</h3>
             {data.next_moves.map((m, i) => (
               <button key={i} className="inset row" onClick={() => act(m.type, m.concept_id)}
                 style={{ flexWrap: "nowrap", textAlign: "left", cursor: "pointer", border: 0, width: "100%", color: "var(--ink)" }}>
                 <span className="rank">{i + 1}</span><span><b>{m.label}</b><br /><span className="body-sm muted">{m.why}</span></span>
               </button>
             ))}
-            <Link to="/app" className="btn primary on-plum">Back to home</Link>
+            <Link to="/app" className="btn primary on-plum">{t("Back to home")}</Link>
           </div>
         </aside>
       </div>

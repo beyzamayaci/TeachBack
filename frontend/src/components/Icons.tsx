@@ -15,10 +15,7 @@ export const ArrowIcon = (p: P) => <Svg {...p}><path d="M5 12h14M13 6l6 6-6 6" /
 export const FlameIcon = (p: P) => <Svg {...p}><path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-.5-5 1-8z" /></Svg>;
 export const PlusIcon = (p: P) => <Svg {...p}><path d="M12 5v14M5 12h14" /></Svg>;
 export const UploadIcon = (p: P) => <Svg {...p}><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></Svg>;
-export const LogoMark = () => (
-  <span className="logo-mark" aria-hidden="true">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1030" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 7h14M12 7v12" />
-    </svg>
-  </span>
+/** The TeachBack mascot (from the brand image). */
+export const LogoMark = ({ size = 40 }: { size?: number }) => (
+  <img src="/mascot.png" width={size} height={size} alt="" aria-hidden="true" style={{ display: "block" }} />
 );

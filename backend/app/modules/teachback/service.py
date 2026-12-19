@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 
+from app.core.i18n import t
 from app.core.exceptions import AppError, ConflictError, NotFoundError, UnprocessableError
 from app.core.time import utcnow
 from app.integrations.llm.base import LLMClient
@@ -492,7 +493,7 @@ class TeachbackService:
             summary_feedback=session.summary_feedback,
             created_at=session.created_at,
             updated_at=session.updated_at,
-            prompt=f"Explain {concept_name} like you're telling a friend.",
+            prompt=t("Explain {name} like you're telling a friend.", name=concept_name),
         )
 
     @staticmethod
@@ -519,7 +520,7 @@ class TeachbackService:
             concept_name=concept_name,
             status=session.status,
             overall_score=session.overall_score if session.status == "completed" else ev.compute_overall_score(results),
-            summary_feedback=session.summary_feedback or ev.build_summary(results),
+            summary_feedback=ev.build_summary(results),
             original_explanation=self._original_explanation(messages),
             confirmed=[r for r in results if r.status in ev.EVIDENCE_REQUIRED],
             not_confirmed=[r for r in results if r.status not in ev.EVIDENCE_REQUIRED],
@@ -538,8 +539,8 @@ class TeachbackService:
         if pending is not None:
             moves.append(
                 NextMove(
-                    type="follow_up", label="Answer the follow-up", concept_id=pending.target_concept_id,
-                    why="One question will settle what we couldn't tell yet.",
+                    type="follow_up", label=t("Answer the follow-up"), concept_id=pending.target_concept_id,
+                    why=t("One question will settle what we couldn't tell yet."),
                 )
             )
         for status, why in (
@@ -549,20 +550,20 @@ class TeachbackService:
             found = next((r for r in results if r.status == status), None)
             if found is not None:
                 moves.append(
-                    NextMove(type="review", label=f"Review {found.concept_name}", concept_id=found.concept_id,
-                             why=why.format(name=found.concept_name))
+                    NextMove(type="review", label=t("Review {name}", name=found.concept_name), concept_id=found.concept_id,
+                             why=t(why, name=found.concept_name))
                 )
         if pending is None and not transfer_done and session.status in ("active", "completed"):
             moves.append(
                 NextMove(
-                    type="transfer", label="Try a new scenario", concept_id=session.concept_id,
-                    why=f"Use {concept_name} on a problem you haven't seen.",
+                    type="transfer", label=t("Try a new scenario"), concept_id=session.concept_id,
+                    why=t("Use {name} on a problem you haven't seen.", name=concept_name),
                 )
             )
         unexplained = next((r for r in results if r.status == "not_mentioned"), None)
         if unexplained is not None:
             moves.append(
-                NextMove(type="teachback", label=f"Explain {unexplained.concept_name}", concept_id=unexplained.concept_id,
-                         why="You haven't explained it yet. That isn't a mistake.")
+                NextMove(type="teachback", label=t("Explain {name}", name=unexplained.concept_name), concept_id=unexplained.concept_id,
+                         why=t("You haven't explained it yet. That isn't a mistake."))
             )
         return moves[:3]

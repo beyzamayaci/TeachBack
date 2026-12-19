@@ -13,6 +13,9 @@ An `uncertain` result never creates a gap: it only shows up through rule 1.
 """
 from collections.abc import Iterable, Sequence
 from datetime import datetime
+
+from app.core.i18n import TR_MONTHS, lang, t
+from app.core.i18n import TR_MONTHS, lang, t
 from typing import Any
 
 from app.modules.knowledge_graph.graph_utils import build_prerequisite_graph, prerequisite_order
@@ -55,28 +58,29 @@ def compute_path(
         status = state.status if state else "not_started"
         blocked_by: list[int] = []
         if concept_id in pending_concept_ids:
-            result = ("up_next", "follow_up", f"One question will settle what we couldn't tell yet about {name}.")
+            result = ("up_next", "follow_up", t("One question will settle what we couldn't tell yet about {name}.", name=name))
         elif status == "misconception":
             quote = _last_misconception(state)
             detail = f': "{quote}"' if quote else "."
-            result = ("up_next", "review", f"Your explanation of {name} contained a mix-up{detail}")
+            result = ("up_next", "review", t("Your explanation of {name} contained a mix-up{detail}", name=name, detail=detail))
         elif status == "needs_review":
-            result = ("up_next", "review", f"Your explanation of {name} was partly right and is worth a second look.")
+            result = ("up_next", "review", t("Your explanation of {name} was partly right and is worth a second look.", name=name))
         elif status == "mastered":
             days = max((now - state.last_assessed_at).days, 0)
             if days > recheck_after_days:
-                result = ("re_check_due", "re_check", f"Last assessed {days} days ago.")
+                result = ("re_check_due", "re_check", t("Last assessed {days} days ago.", days=days))
             else:
-                when = f"{state.last_assessed_at.day} {state.last_assessed_at.strftime('%b')}"
-                result = ("done", None, f"You explained this correctly on {when}.")
+                month = TR_MONTHS[state.last_assessed_at.month - 1] if lang() == "tr" else state.last_assessed_at.strftime("%b")
+                when = f"{state.last_assessed_at.day} {month}"
+                result = ("done", None, t("You explained this correctly on {when}.", when=when))
         else:  # not started
             open_prerequisites = [p for p in graph.predecessors(concept_id) if not mastered(p)]
             if not open_prerequisites:
                 dependents = list(graph.successors(concept_id))
                 if dependents:
-                    reason = f"It is a building block of {_names(dependents[:2], names)}, and you haven't explained it yet."
+                    reason = t("It is a building block of {names}, and you haven't explained it yet.", names=_names(dependents[:2], names))
                 else:
-                    reason = "You haven't explained it yet."
+                    reason = t("You haven't explained it yet.")
                 result = ("up_next", "teachback", reason)
             else:
                 blocked_by = open_prerequisites
@@ -84,7 +88,7 @@ def compute_path(
                 result = (
                     "unlocks_later" if all_next else "later",
                     "teachback",
-                    f"Needs {_names(open_prerequisites, names)} first.",
+                    t("Needs {names} first.", names=_names(open_prerequisites, names)),
                 )
         classified[concept_id] = (*result, blocked_by)
 

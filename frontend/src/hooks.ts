@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "./api/client";
+import { getLang, translate } from "./i18n";
 
 /** Loads data once (and on demand); exposes a plain error message. */
 export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
@@ -10,19 +11,26 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
   const load = useCallback(() => {
     setLoading(true);
     return fn().then((d) => { setData(d); setError(null); })
-      .catch((e) => setError(e instanceof ApiError ? e.message : "Something went wrong."))
+      .catch((e) => setError(errText(e)))
       .finally(() => setLoading(false));
   }, deps);
   useEffect(() => { load(); }, [load]);
   return { data, error, loading, reload: load, setData };
 }
 
-export const errText = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong.");
+/** Backend messages are English; known ones are translated, and every error code has a Turkish fallback. */
+export function errText(e: unknown): string {
+  if (!(e instanceof ApiError)) return translate("Something went wrong.");
+  const known = translate(e.message);
+  if (known !== e.message || getLang() === "en") return known;
+  return translate(`error:${e.code}`) === `error:${e.code}` ? e.message : translate(`error:${e.code}`);
+}
 
 export function formatDate(iso: string) {
   const d = new Date(iso);
   const now = new Date();
-  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  if (d.toDateString() === now.toDateString()) return `today, ${time}`;
-  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const locale = getLang() === "tr" ? "tr-TR" : "en-GB";
+  const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return `${translate("today")}, ${time}`;
+  return d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
 }

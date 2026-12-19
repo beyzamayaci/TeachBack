@@ -1,4 +1,5 @@
 """Grounded course assistant: retrieve course material first, then answer only from it."""
+from app.core.i18n import detect_lang, lang, t
 from app.integrations.llm.base import LLMClient
 from app.integrations.llm.schemas import SourceChunkInput
 from app.modules.chat.schema import AskResponse, SourceOut
@@ -29,7 +30,7 @@ class AssistantService:
 
         if not hits:  # nothing in the materials matches: do not even ask the model
             return AskResponse(
-                answerable=False, answer=NOT_COVERED_TEXT, sources=[], related_concept_ids=related_ids,
+                answerable=False, answer=t(NOT_COVERED_TEXT, detect_lang(question, lang())), sources=[], related_concept_ids=related_ids,
                 suggested_concept_id=None,
             )
 
@@ -51,7 +52,7 @@ class AssistantService:
         if result.answerable and not used:
             # An answer that cites no valid source is not grounded, so it is not shown as an answer.
             return AskResponse(
-                answerable=False, answer=NOT_COVERED_TEXT, sources=[], related_concept_ids=related_ids,
+                answerable=False, answer=t(NOT_COVERED_TEXT, detect_lang(question, lang())), sources=[], related_concept_ids=related_ids,
                 suggested_concept_id=None,
             )
 

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from app.core.i18n import lang, t
 from app.integrations.llm.schemas import CriterionInput, LLMConceptResult
 from app.modules.teachback.schema import ConceptResult, EvidenceSpan, SourceRefOut
 
@@ -19,7 +20,7 @@ SOURCE_TYPE_BY_MESSAGE_TYPE = {
     "follow_up_evaluation": "follow_up",
     "transfer_evaluation": "transfer",
 }
-DOWNGRADE_NOTE = "We could not tie this finding to your own words, so we are leaving it open."
+DOWNGRADE_NOTE = "We could not tie this finding to your own words, so we are leaving it open."  # shown via t()
 
 
 def locate_quote(quote: str, text: str) -> tuple[int, int] | None:
@@ -64,7 +65,7 @@ def sanitize_result(
     if status in EVIDENCE_REQUIRED and evidence is None:
         status = "uncertain"  # no checked quote, no finding
         confidence = "low"
-        reasoning = f"{reasoning} {DOWNGRADE_NOTE}".strip()
+        reasoning = f"{reasoning} {t(DOWNGRADE_NOTE)}".strip()
     if status == "not_mentioned":
         confidence = "not_assessed"
     elif confidence == "not_assessed":
@@ -105,7 +106,7 @@ def reconcile_results(
                     concept_name=criterion.name,
                     status="uncertain",
                     expected_understanding=criterion.description or "",
-                    reasoning="The evaluation did not return a result for this concept.",
+                    reasoning=t("The evaluation did not return a result for this concept."),
                     confidence="not_assessed",
                     follow_up_needed=False,
                 )
@@ -172,6 +173,15 @@ def _noun(count: int, singular: str = "concept", plural: str = "concepts") -> st
 def build_summary(results: Sequence[ConceptResult]) -> str:
     """Plain, kind summary text built from the results (no AI call)."""
     counts = count_by_status(results)
+    if lang() == "tr":
+        parts = [
+            ("correct", "You explained {c} correctly."), ("partially_correct", "{c} partly right."),
+            ("incorrect", "{c} with a mix-up, shown with your own words."),
+            ("uncertain", "We can't tell yet about {c}. That is an open question, not a wrong answer."),
+            ("not_mentioned", "You didn't mention {c}. That isn't a mistake."),
+        ]
+        sentences = [t(text, c=counts[key]) for key, text in parts if counts.get(key)]
+        return " ".join(sentences) or t("There is nothing to summarise yet.")
     sentences: list[str] = []
     if counts.get("correct"):
         sentences.append(f"You explained {_noun(counts['correct'])} correctly.")
