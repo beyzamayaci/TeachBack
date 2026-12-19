@@ -559,7 +559,7 @@ This prioritization is guidance, not permission to implement every item automati
 Keep documentation accurate and consistent with the implementation.
 
 Where useful, maintain:
-- `README.md` — setup, configuration, and run instructions.
+- `../README.md` — setup, configuration, and run instructions.
 - `docs/ARCHITECTURE.md` — system architecture and module responsibilities.
 - `docs/API.md` or generated OpenAPI documentation — API contracts.
 - `docs/DATABASE.md` — important entities and relationships.
